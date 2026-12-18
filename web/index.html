@@ -1,40 +1,100 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Canadian glacier mass balance by year and site · CoolCode</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; guide ↗</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="hero">
+      <div class="intro">
+        <div id="scope" class="eyebrow">Canada · Year by year</div>
+        <h1>{{TITLE}}</h1>
+        <p>{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
+    </div>
+    <p id="notice" role="status">Loading the Canadian records…</p>
+    <noscript><p>Turn on JavaScript to explore the chart. The <a href="https://wgms.ch/data_databaseversions/">WGMS files</a> are also available directly.</p></noscript>
+    <div id="explorer" hidden>
+      <section class="filters" aria-label="Choose glaciers and years">
+        <div class="controls">
+          <label>Glacier or ice cap<select id="site"></select></label>
+          <label>Compare with<select id="compare"></select></label>
+          <label>From<select id="from"></select></label>
+          <label>To<select id="to"></select></label>
+          <button id="reset">Full span</button>
+        </div>
+        <nav id="examples" aria-label="Worked examples"></nav>
+      </section>
+      <section class="board" aria-labelledby="heading">
+        <div class="titleline"><h2 id="heading">Annual mass balance</h2><span id="period"></span></div>
+        <div class="unit">Metres of water equivalent (m w.e.)</div>
+        <div class="legend">
+          <span><i></i>Gain</span><span><i></i>Loss</span><span>○ Zero</span><span>× No value</span>
+        </div>
+        <div id="plots"></div>
+        <div class="scrub">
+          <button id="previous" aria-label="Previous year">←</button>
+          <output for="year" id="selected"></output>
+          <input aria-label="Inspect year" type="range" id="year">
+          <button id="next" aria-label="Next year">→</button>
+        </div>
+        <p id="guide">Choose a bar or move the slider to inspect a year.</p>
+        <div id="snapshot" aria-live="polite" aria-atomic="true"></div>
+        <div class="sources"><a id="line" href="#records">See annual rows</a> <a class="archive">Original WGMS ZIP ↗</a> <a id="details" href="#evidence">Check source notes</a></div>
+      </section>
+      <div class="tools">
+        <button id="copy">Copy this view</button>
+        <a id="download" download>Download CSV ↓</a>
+        <span id="message" role="status"></span>
+      </div>
+      <section id="report" aria-labelledby="span-title">
+        <h2 id="span-title"></h2>
+        <p id="span-note"></p>
+        <div id="stats"></div>
+        <p id="method"></p>
+      </section>
+      <details id="network">
+        <summary id="network-title"></summary>
+        <p>Choose another reporting site to compare with your first selection. Sites have different survey areas and dates. A few records cannot establish a national trend.</p>
+        <table>
+          <caption id="network-caption"></caption>
+          <thead><tr><th scope="col">Site</th><th scope="col">Balance</th><th scope="col">Compare</th></tr></thead>
+          <tbody id="network-rows"></tbody>
+        </table>
+      </details>
+      <section id="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title"></h2>
+        <div id="credits"></div>
+        <p>In <code>data/mass_balance.csv</code>, filter <code>country</code> to CA, then use the site ID and year above to find <code>annual_balance</code>. <a class="archive">Download the original ZIP</a>.</p>
+      </section>
+      <details id="records">
+        <summary>Annual rows and gaps</summary>
+        <p>Choose a year to inspect the source. An em dash means no annual value.</p>
+        <table><caption id="caption"></caption><thead id="columns"></thead><tbody id="rows"></tbody></table>
+      </details>
+      <section id="about">
+        <h2>Reading the ice record</h2>
+        <p>A gain of +1 m w.e. means enough mass was added to make a metre of water spread evenly over the measured area. A negative year means the glacier lost mass. The bars alone cannot tell you how far its front moved.</p>
+        <p>A year covers a seasonal cycle of snow accumulation and melt. Survey dates, areas and methods can differ. WGMS includes estimates and preliminary values. An absent year has no published annual balance here. It tells us nothing about whether the glacier survived.</p>
+        <p id="coverage" data-coolcode-data-date></p>
+        <label id="release" hidden>WGMS edition<select id="edition"></select></label>
+        <p id="source"></p>
+        <p>Explore more Canadian records in <a href="/snowcourses/">Snow Courses</a> and <a href="/iceweeks/">Ice Weeks</a>.</p>
+      </section>
+    </div>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <aside>Chart calculations and CSV creation stay in this tab. The page address includes your selected site IDs and years for sharing. A shared link sends those choices to CoolCode when opened.</aside>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode</a> · {{ISSUE_LINK}}</footer>
 </body>
 </html>

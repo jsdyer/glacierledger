@@ -72,7 +72,40 @@ def is_coolcode(tool):
             and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}")
 
 
-def render_page(page, tool, asset_prefix):
+def dataset_metadata(web):
+    config = json.loads((web / "config.json").read_text(encoding="utf-8"))
+    dates = [edition["date"] for edition in config["editions"]]
+    if not dates or len(set(dates)) != len(dates):
+        raise ValueError("Missing or duplicate editions")
+    items = []
+    for info in config["editions"]:
+        stamp = info["date"]
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", stamp):
+            raise ValueError("Invalid WGMS version")
+        edition = json.loads((web / "editions" / (stamp + ".json")).read_text(encoding="utf-8"))
+        sites = edition["sites"]
+        years = [int(y) for site in sites for y in site["records"]]
+        if (not sites or not all(site["records"] for site in sites)
+                or len({s["id"] for s in sites}) != len(sites)
+                or not all(edition[k] == info[k] for k in ("date", "sha256", "zip"))
+                or not info["zip"].startswith("https://wgms.ch/downloads/")
+                or edition["units"] != "m w.e."
+                or len(years) + edition["blankAnnual"] != edition["canadianRows"]):
+            raise ValueError("Inconsistent WGMS extract or configuration")
+        items.append({
+            "@type": "Dataset", "@id": edition["doi"], "url": edition["doi"],
+            "name": "Fluctuations of Glaciers (FoG) Database",
+            "description": "Canadian subset shown here includes " + str(len(years)) +
+                           " annual glacier-wide balances in metres of water equivalent.",
+            "datePublished": stamp, "citation": edition["citation"],
+            "creator": {"@type": "Organization", "name": "World Glacier Monitoring Service"},
+            "distribution": {"@type": "DataDownload", "encodingFormat": "application/zip",
+                             "contentUrl": info["zip"]},
+        })
+    return items
+
+
+def render_page(page, tool, asset_prefix, datasets=()):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -93,7 +126,7 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="EducationalApplication", datasets=datasets)
 
 
 def build(root=ROOT):
@@ -115,7 +148,7 @@ def build(root=ROOT):
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
+        index.write_text(render_page(page, tool, "./", dataset_metadata(web)), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():

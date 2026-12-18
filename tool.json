@@ -1,16 +1,30 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "glacierledger",
+  "title": "Glacier Ledger",
+  "description": "See when Canadian glaciers gained or lost mass and compare two sites over years they both reported.",
+  "category": "places",
+  "tags": [
+    "Canada",
+    "mass balance",
+    "glaciers",
+    "climate",
+    "ice caps",
+    "Peyto Glacier",
+    "Place Glacier",
+    "Helm Glacier",
+    "Arctic",
+    "WGMS",
+    "water equivalent",
+    "Rockies",
+    "CSV"
+  ],
+  "icon": "chart-no-axes-combined",
+  "url": "/glacierledger/",
+  "source": "https://github.com/jsdyer/glacierledger",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Annual glacier mass balances from the World Glacier Monitoring Service’s February 2026 Fluctuations of Glaciers release."
   }
 }

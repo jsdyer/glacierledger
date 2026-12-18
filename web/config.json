@@ -1,0 +1,15 @@
+{
+  "editions": [
+    {
+      "date": "2026-02-10",
+      "zip": "https://wgms.ch/downloads/DOI-WGMS-FoG-2026-02-10.zip",
+      "sha256": "60e925b5ad7e319df6742790f02fa14b6012bea49a75b4c6a04b8f50ac30d612"
+    }
+  ],
+  "start": {"site": "57", "year": 2023},
+  "examples": [
+    {"label": "Peyto’s last gain", "site": "57", "year": 2000},
+    {"label": "Peyto vs Place", "site": "57", "compare": "41", "year": 2023},
+    {"label": "Two Arctic ice caps", "site": "16", "compare": "39", "year": 2011}
+  ]
+}

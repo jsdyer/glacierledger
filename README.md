@@ -1,229 +1,65 @@
-# CoolCode browser tool template
+# Glacier Ledger
 
-A starting point for independent tools at `coolcode.ca/<repo>/`: a working local-text
-example, responsive UI, Python standard-library build, Node tests, PR checks and Pages
-publication. No npm install is needed.
+By Jeffrey Dyer
 
-## Using the example
+[Explore Canadian glacier mass balance](https://coolcode.ca/glacierledger/) by site and hydrological year. Select two sites for charts on the same scale. The year slider, arrow buttons, bars and accessible annual rows all select the same record. Open the reporting sites list to find another glacier with data that year. The browser can export the chosen window as CSV or copy an address that restores the selection.
 
 <!-- coolcode:guide -->
-The page opens with four city names and three cleaned lines. Edit the repeated Halifax entry to see the result change, or replace the example with your own list.
+Peyto Glacier gained mass in 8 of 60 reported years from 1966 to 2025. Compare Peyto with Place Glacier to see how a gap in 2014 changes the years used for their averages.
 <!-- /coolcode:guide -->
 
-For a real tool, replace this paragraph with one or two plain-text sentences
-about an example, a limit or how to interpret the results. Keep the source,
-coverage, refresh behaviour and a worked example in this README as appropriate.
-When updating a tool, revise any details its behaviour has changed and keep the
-homepage's shorter data-source sentence in `tool.json` accurate.
-The hub imports the marked note into the catalogue README.
+## Check a result
 
-## One-time template setup
+- [Peyto's last gain in this edition](https://coolcode.ca/glacierledger/?site=57&year=2000) is +0.810 m w.e. WGMS flags the 2025 value as preliminary.
+- [Compare 2023 at Peyto and Place](https://coolcode.ca/glacierledger/?site=57&compare=41&year=2023). The annual balances are −2.760 and −3.721 m w.e. Peyto's investigators report losing stakes and estimating net balance from stake and geodetic information. Select the source notes for dates, contributors and original remarks.
+- [Inspect the 2014 gap](https://coolcode.ca/glacierledger/?site=57&compare=41&year=2014). Only Peyto reports a value. The full two-site charts span 1965–2025, but the summary for both sites uses the same 59 years. It excludes 1965 and 2014. Mean balances are −0.795 and −1.024 m w.e. per year.
+- [Compare two Arctic ice caps](https://coolcode.ca/glacierledger/?site=16&compare=39&year=2011) or open [White Glacier](https://coolcode.ca/glacierledger/?site=0&year=2025), whose valid identifier is zero.
 
-Enable **Settings → General → Template repository** here. This repository does not
-need Pages enabled: its workflow builds/tests but intentionally skips deployment.
-New copies also skip deployment until `scripts/init.py` sets the tool ID to match
-their repository name. This lets you create the repo before configuring Pages.
+## Evidence and limits
 
-## Start a new tool
+WGMS (2026): Fluctuations of Glaciers (FoG) Database. World Glacier Monitoring Service (WGMS), Zurich, Switzerland. https://doi.org/10.5904/wgms-fog-2026-02-10
 
-1. Select **Use this template → Create a new repository**, choose owner `jsdyer`,
-   a unique lowercase name such as `my-tool`, and public visibility.
-2. Clone the new repository. Use Python 3.12+ and Node 24+.
-3. Set the identity, using a slug that matches the repository name:
+The publisher offers [open access with correct citation](https://wgms.ch/data_databaseversions/). Credit WGMS and its scientific collaboration network of investigators and agencies when reusing the data. Contributors, flags and references are retained with each available record. The code and original illustration are independent of WGMS.
+
+The [original scientific release](https://wgms.ch/downloads/DOI-WGMS-FoG-2026-02-10.zip) is pinned by SHA-256 in [web/config.json](web/config.json). To reproduce an annual number, open `data/mass_balance.csv`, select `country=CA`, and match the displayed `glacier_id` and `year`. The value comes from `annual_balance` in metres of water equivalent (m w.e.). The source already uses metres. The Canadian subset has 767 rows including 56 blank annual balances. We keep all 711 reported annual balances at 52 sites for 1959–2025. Only 10 sites have 2025 values. The name and coordinates come from `data/glacier.csv` via the corresponding country, ID and short name. The display uses the first name in the publisher's list.
+
+- A positive number means mass gain averaged over the site's measured area. A negative number means loss. A metre of water equivalent describes the depth of water with the same mass per unit area. It cannot establish ice thickness change or distance of retreat.
+- The year identifies an accumulation and melt cycle. The calendar dates can vary. The page shows winter and summer balances where supplied. We use the reported annual balance directly even when seasonal values are absent or rounded.
+- Means are the sum of available values divided by their count, with equal weight for each included year. Two-site means, counts, last gains and largest losses use only shared years. The earliest year wins tied largest losses. Empty years stay blank, while measured zeros count. Gaps can be outside the survey span or within it. No national trend is inferred.
+- The page rounds display values to three decimals. Bar heights have a small visibility minimum for tiny nonzero values. Follow the numeric rows for exact values. The error figure, where available, is WGMS's estimate of random error. The mean does not propagate errors.
+- Preliminary and estimated labels reflect specific wording in WGMS remarks. Other flags may refer to area or other fields. Check the original notes for context. The absence of a label cannot establish that a measurement is final.
+- The CSV includes every site-year in the selected window, even if no balance is available. The `used_in_summary` column identifies the denominator. Text with formula-like prefixes receives an apostrophe for spreadsheet safety.
+
+## Expand or customize
+
+Edit [web/config.json](web/config.json). The first entry in `editions` is the default. The `start` selection and each named example use a string `site` ID, optional string `compare` ID and numeric `year`. An optional `from` and `to` narrow the range. For a new example, append `{"label":"White Glacier in 2022","site":"0","year":2022}` to `examples`. No data refresh is needed for an existing site. The full selector and time bounds come from the active file. Examples unavailable in an older edition are omitted. Each saved address can specify `edition=2026-02-10`. Other parameters are `site`, `compare`, `from`, `to` and `year`.
+
+This is an intentionally fixed scientific edition, with no background updates, API keys or scheduled workflow. For a new edition, download the official ZIP and independently review its publication date, hash, schema, units, licence, data flags and coverage. Prepend a new date, HTTPS archive URL and reviewed SHA-256 to `editions`. Preserve previous files and configuration entries. The selector appears when more than one edition is available. Adapt the importer first if fields, precision, units or flag conventions change. Review changes to IDs, annual counts and known records, then update the examples, guide, snapshot tests and catalogue source details. The importer refuses an unexpected hash before opening the file.
+
+Reproduce the checked extract using Python 3.12 or later, with the archived ZIP saved outside the repository.
 
 ```sh
-python3 scripts/init.py my-tool --title "My Tool" --description "Describe what this tool does." --theme clay
+curl --fail --location https://wgms.ch/downloads/DOI-WGMS-FoG-2026-02-10.zip --output /tmp/wgms-fog.zip
+sha256sum /tmp/wgms-fog.zip
+python3 scripts/extract.py /tmp/wgms-fog.zip --edition 2026-02-10
 ```
 
-Choose a starting palette that suits the subject and varies the look of neighbouring tools.
-`clay` uses warm terracotta, `orchid` uses lavender, `cobalt` pairs blue with gold,
-and `lagoon` pairs deep teal with coral. Clay, orchid and the original `forest` adapt to
-dark mode. Cobalt and lagoon stay dark. Omitting `--theme` preserves the current choice.
-You can also edit `data-theme` directly on the HTML element. Replace the example layout
-and customize the palette in `web/style.css`. Check populated results, labels, focus and
-print output. Give each chart a text equivalent and distinguish series beyond colour.
+## Test and publish
 
-Review the category, tags and icon in `tool.json`. `access: "browser"` tells the main
-catalogue that the tool works immediately without installation. `--owner` supports a different
-GitHub owner, but only projects owned by `jsdyer` inherit the CoolCode domain.
-
-4. Replace the example in `web/` and its tests. Open the real tool at a phone width. Can a
-   first-time visitor tell what is shown and try the main action? On a map, put the
-   selected place, meaning of the markers and observation date beside the map. On a
-   calculator, a labelled editable example can show the inputs and their result together.
-   If the tool needs the visitor’s own file or a live lookup, identify the input and what
-   they will get before asking for it. Update the privacy explanation, source attribution
-   and README for the finished tool. Keep the commitments link near the introduction on
-   the main page and each common-use page. Publish source and date details beside
-   data-backed results. Label external lookups and explain which inputs they send.
-5. Test and preview:
+The normal build is offline. Node 24 and Python run the app tests. Playwright is used only for browser checks.
 
 ```sh
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
-python3 -m http.server 8000 --directory dist
-```
-
-Open `http://localhost:8000/`. The example trims lines, skips blanks and removes exact
-duplicates, preserving first-seen order and capitalization. It processes the text in tab memory. Update that explanation if your app behaves differently.
-
-CI also tests the browser flow and mobile layout at a project subpath. Replace the
-sample assertions in `tests/browser_smoke.py` when implementing your own UI. To run
-that check locally (optional for ordinary preview):
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
 python3 -m pip install -r tests/browser-requirements.txt
-python3 -m playwright install --with-deps chromium
+python3 -m playwright install chromium
 python3 tests/browser_smoke.py
-```
-
-Playwright is a test-only dependency; the app and its static build do not use it.
-
-## Expand or customize
-
-Every implemented tool should replace this section with its actual configuration
-path and a working example. A small `config.json` can hold default entities,
-query presets, source choices and request limits. Those defaults should be useful
-starting points, while visitors can enter other valid inputs whenever the source
-supports them. Keep provider limits explicit and separate from the starter list.
-
-Derive counts, filters and item validation from the current data. Do not require
-exactly the initial number of items. Add a test that expands the configuration,
-and keep historical captures readable when their coverage differs from today's
-watchlist. Display the selected capture date accurately.
-
-Document which changes need only a normal code push and which also need a data
-refresh. Include the refresh command or exact GitHub workflow and input, followed
-by the publication step. A successful code build need not mean a new collection
-has been fetched. The starter itself has no external collection or refresh.
-
-## Navigation on public pages
-
-Every public page that can be opened directly should show the current tool
-home link and the CoolCode search box. This includes results, records, maps,
-guides and source notes. Keep ordinary HTML links usable without JavaScript.
-
-Run all page generators before `finish_navigation(stage)`. For initialized
-CoolCode projects this adds the finder alone where neither shared bundle
-already supplies it. It leaves visit counting unchanged. Redirects and HTML
-fragments are skipped. Mark isolated inputs, embed-only documents and
-standalone exports with `data-no-coolcode-layout` on the body and leave out
-shared scripts there. Shared navigation hides in frames and print. Verify
-one nested URL on the published site, including keyboard use and mobile width.
-
-## Publish and register
-
-When the actual tool is ready, in the **new tool repository** set **Settings → Pages → Build and deployment →
-Source → GitHub Actions**. Push to `main`, or manually run **Browser tool · Check and
-publish** after enabling Pages. If the initial deployment ran before Pages was enabled,
-enable it and rerun. PRs only check/build and provide a downloadable preview artifact.
-
-Keep `{{VISIT_COUNTER}}` in the page head and `{{ISSUE_LINK}}` in the footer when replacing the starter UI. The build enables these for initialized CoolCode repositories. The shared counter records aggregate opens on coolcode.ca by public tool ID. Toolbox inputs and URL parameters are excluded. The issue link opens a reporting form with the tool already selected.
-
-Keep app-owned asset paths and module imports relative. Check `https://coolcode.ca/my-tool/`.
-Do not add a CNAME or set `coolcode.ca` as this project's custom domain; the account
-site supplies it. Only successful `main` builds deploy.
-
-After verifying the app, copy the reviewed object from `tool.json` into `data/tools.json`
-in [the main site](https://github.com/jsdyer/jsdyer.github.io). Each tool still builds
-independently. The hub generates the visitor Worker ID list, watchdog targets and sitemap; deploy and verify the affected services before considering the release complete. Update the hub record when listing metadata changes; the hub is the
-authority for discovery. Every change must follow the [mandatory lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md). App-only changes may leave integrations unchanged, but this must be checked; documentation, source fields, schedules and registration changes also require the hub update.
-
-The main site separates **Use in your browser** from **Install yourself**. An app
-that asks for a file is still a browser tool. Standalone Linux packages should start
-in their own repositories with their own build/release workflow, rather than copying
-this browser-only scaffold. Their hub record uses `access: "install"`, links to an
-installation guide, and includes `requirements`.
-
-## Files
-
-| Path | Purpose |
-| --- | --- |
-| `tool.json` | Page metadata and a ready-to-copy catalogue record |
-| `web/` | HTML, responsive CSS, DOM interactions and separate model logic |
-| `scripts/build.py` | Escape metadata and build `web/` into `dist/` |
-| `scripts/init.py` | Set a new project's identity |
-| `scripts/add_schedule_guard.py` | Add an opt-in guard for explicitly selected scheduled collectors |
-| `tests/` | Application and builder tests |
-| `.github/workflows/pages.yml` | Check PRs and publish successful main builds |
-| `AGENTS.md` | Instructions for future coding work |
-
-Namespace optional storage as `coolcode:<tool-id>:<key>`; CoolCode paths share a
-browser origin. Don't save pasted text/uploads by default. Document external APIs
-and send only the information needed for the selected action. Never embed secrets.
-
-Scheduled refresh is opt-in. Validate source data before deploying, display its date,
-and preserve the last good deployment on failure. Public-repository schedules can
-stop after 60 days without repository activity.
-
-When adding a collector with `on.schedule`, also keep `workflow_dispatch` available
-for the independent Linux server scheduler. Generate a separate schedule guard,
-listing every scheduled collector in the repository:
-
-```sh
-python3 scripts/add_schedule_guard.py --repository jsdyer/my-tool .github/workflows/pages.yml
-```
-
-Replace the repository and workflow paths with the real values. Review the generated
-allowlist, commit `.github/workflows/schedule-guard.yml`, and verify its first push
-run. Re-run the command with the complete list when adding, renaming or removing a
-collector. The guard runs weekly, independently of collector failures, and calls
-GitHub's enable-workflow API for those paths and itself. It restores workflows
-disabled for inactivity and preserves manually disabled workflows. It does not
-fetch data, create dummy commits or change source/check timestamps.
-
-This is an interim mitigation: GitHub does not document active-workflow renewal as
-a permanent exemption, and scheduled runs can be delayed or dropped. Register the
-collector and its freshness expectations in the independent server scheduler too.
-Document its real data check, collection and publication steps in the tool README.
-The starter has no scheduled collector and therefore ships no recurring guard job.
-
-Templates don't propagate future edits automatically. Adopt fixes explicitly and
-consider a versioned reusable workflow once several tools confirm the shared process.
-Choose and add the intended software license before distributing a new project.
-
-## Search metadata
-
-Initialize the page title with a concise task phrase, while keeping the creative
-app name in `--title`:
-
-```sh
-python3 scripts/init.py line-cleaner --title "Line Cleaner" --description "Trim lines and remove exact duplicates in your browser." --search-title "Trim Lines & Remove Duplicates"
-```
-
-The build adds static `WebApplication` JSON-LD, a free CAD offer and social metadata.
-For initialized jsdyer tools it also adds the canonical CoolCode URL. Forks and the
-uninitialized template do not claim a CoolCode canonical. Review the application
-category in `scripts/build.py` when adapting the tool; the starter is a utility.
-Do not invent ratings or reviews. Search markup does not guarantee a rich result.
-
-For a saved public dataset, pass Dataset objects to `add_search_metadata` from the
-app builder, with actual source attribution, licence, coverage and download URLs.
-Derive counts and dates from the same snapshot used by the app and show those details
-on the page. Keep source edition, retrieval and page-build time distinct. Omit an
-unknown source modification date instead of setting it to the current build time.
-Read the hub's `docs/search-discovery.md` for the release checklist.
-
-## Publish a preconfigured common-use page
-
-Choose a task that works on arrival. Give it its own HTML title, heading, short description, and a starting result a visitor can change. The starter can build reviewed pages from a repository-level `common-pages/` directory. The optional example under `examples/` cleans a duplicate city list and shows the original and cleaned values in its first HTML response.
-
-To preview the example with the starter application:
-
-```sh
-cp -r examples/common-pages common-pages
-python3 scripts/build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-Open `http://localhost:8000/remove-duplicate-cities/` and edit the list. New tools can use their own calculator, filters and source data in place of this example. For each published page:
+Review the desktop and phone screenshots in `browser-checks/`. Commit reviewed source and extracts with the GitHub noreply identity and push to `main` using `git push origin main`. Never commit `dist/`. The Pages workflow checks and publishes that directory. Verify the live chart, selected year and CSV before syncing the catalogue, README guide and edition review via the [CoolCode lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md).
 
-1. Add its directory slug, task title and description to `common-pages/manifest.json` and its HTML to `common-pages/<slug>.html`. The builder accepts one lowercase slug per page.
-2. Reference shared assets through `{{ASSET_PREFIX}}` in that HTML, retain the root tool ID and reporting placeholders, and use relative links within the tool. The builder generates that page's canonical and social metadata. The primary landing page keeps its existing search title. The root page's `<!-- common-use-links -->` marker renders links to the configured pages.
-3. Test the working preset from its actual directory. Check its static result, editable inputs, canonical, assets and stats ID. A tool that generates its own pages can perform these same checks in its custom builder.
-4. Add a matching entry to the existing tool's hub record in `data/tools.json`, for example `"use_cases": [{"title": "Remove duplicate cities from a list", "path": "remove-duplicate-cities/"}]`. Push the working app, verify the public URL, then publish its catalogue and sitemap entry.
+## Privacy
 
-The default build publishes only the main tool. Publishing an example requires explicitly copying or authoring its definitions. Keep personal inputs and transient combinations out of common-use URLs.
+Selection, arithmetic and CSV export run in the browser. This tool stores no preferences and makes no user-triggered API calls. Static assets, the edition and shared CoolCode navigation and anonymous counter load from CoolCode. The URL includes public site IDs and years, so sharing or reopening a view sends them to the host. Clicking an external source opens that provider. See [CoolCode commitments](https://coolcode.ca/about/#our-commitments).
