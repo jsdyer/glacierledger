@@ -6,6 +6,7 @@ By Jeffrey Dyer
 
 <!-- coolcode:guide -->
 Peyto Glacier gained mass in 8 of 60 reported years from 1966 to 2025. Compare Peyto with Place Glacier to see how a gap in 2014 changes the years used for their averages.
+Read the annual tables to see which years were missing at Athabasca, when Peyto last gained mass or when the signs differed at Helm and Place. Select a year to open its investigators’ notes.
 <!-- /coolcode:guide -->
 
 ## Check a result
@@ -63,3 +64,7 @@ Review the desktop and phone screenshots in `browser-checks/`. Commit reviewed s
 ## Privacy
 
 Selection, arithmetic and CSV export run in the browser. This tool stores no preferences and makes no user-triggered API calls. Static assets, the edition and shared CoolCode navigation and anonymous counter load from CoolCode. The URL includes public site IDs and years, so sharing or reopening a view sends them to the host. Clicking an external source opens that provider. See [CoolCode commitments](https://coolcode.ca/about/#our-commitments).
+
+## Annual studies
+
+The ordinary offline build regenerates four `records/` pages with `scripts/ice_studies.py`. They use the reviewed 2026-02-10 edition through 2025. Keep that entry in the edition list when adding an edition so that source links still reproduce the records. For a new study, add its slug, site IDs, range and focus year to `STUDIES` and review the interpretation against the source notes. Preserve flags, missing years and the WGMS credit. Compare the selected year in the explorer, run the tests and build above and add new routes to the catalogue use cases. Publish on main.

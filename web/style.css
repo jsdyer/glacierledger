@@ -188,3 +188,28 @@ footer { padding:1rem .35rem 2rem; max-width:none }
 @media(max-width:640px) {
  .intro:has(cc-notice:not([hidden])) { padding-bottom:clamp(54px,15vw,76px) }
 }
+
+.ice-study :is(header,main,footer) { max-width:850px }
+.ice-study header { flex-wrap:wrap }
+.ice-study main { margin-block:1rem 3rem }
+.ice-study h1 { font-size:clamp(2.1rem,5vw,3.65rem); letter-spacing:-.04em }
+.ice-study .lead { font-size:clamp(1.08rem,2vw,1.31rem) }
+.ice-study .stamp { font-weight:750; color:var(--blue) }
+.ice-study section,.ice-index { padding:clamp(1rem,3vw,2rem); margin-top:1.25rem; background:var(--paper); border-radius:15px }
+.ice-study p { margin-top:.85rem; max-width:72ch }
+.ice-study .standout { color:var(--blue); font-size:1.3rem; font-weight:730 }
+.ice-study .iceplot { margin:1.25rem 0; padding:1.2rem; background:#0b3150; color:white; border-radius:16px }
+.iceplot figcaption,.iceplot p { color:#e1f6ff; font-size:.93rem }
+.iceplot h3 { margin:1.2rem 0 .4rem; color:white }
+.iceplot .ends { display:flex; justify-content:space-between; font-size:.86rem }
+.stripes { height:126px; display:flex; gap:clamp(1px,.18vw,3px); background:linear-gradient(transparent 49.5%,#fff 49.5% 50.5%,transparent 50.5%) }
+.stripes i { display:block; position:relative; flex:1; transform:scaleY(.5); transform-origin:top; min-height:2px }
+.stripes .gap { background:repeating-linear-gradient(45deg,#bddcec 0 2px, transparent 2px 5px); transform:none }
+.stripes .gain { background:#65e7d4; top:50%; transform:scaleY(-.5) }
+.stripes .loss { background:#ffa082; top:50% }
+.ice-study table { width:100%; min-width:0; margin-top:1rem; border-collapse:collapse; font-variant-numeric:tabular-nums }
+.ice-study :is(th,td) { white-space:normal; padding:.6rem .28rem; text-align:right; border-bottom:1px solid #afcbd8 }
+.ice-study th:first-child { text-align:left }
+.ice-study td { white-space:nowrap }
+.ice-study li,.ice-index li { padding:.4rem 0 }
+@media(max-width:500px){ .ice-study table { font-size:.85rem;table-layout:fixed } .ice-study th:first-child { width:3.6rem } .ice-study section{padding:.85rem} }
