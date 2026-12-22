@@ -115,8 +115,11 @@ def publish(stage,tool):
         out=stage/route
         out.mkdir(parents=True)
         doc=f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} · Glacier Ledger</title>
-<meta name="description" content="{escape(lead)}"><link rel="canonical" href="https://coolcode.ca{tool['url']}{route}">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{escape(title)} · CoolCode</title>
+<meta name="description" content="{escape(lead)}"><meta name="referrer" content="no-referrer"><meta property="og:type" content="website"><meta property="og:site_name" content="CoolCode">
+<meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(lead)}">
+<meta property="og:url" content="https://coolcode.ca{tool['url']}{route}">
+<link rel="canonical" href="https://coolcode.ca{tool['url']}{route}">
 <link rel="icon" href="../../favicon.svg"><link rel="stylesheet" href="../../style.css">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body class="ice-study"><header><a href="../../">Glacier Ledger</a><a href="#annual">Annual table</a><a href="#method">Source</a></header>
