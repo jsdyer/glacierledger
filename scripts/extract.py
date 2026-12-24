@@ -47,8 +47,9 @@ def extract(glaciers, rows):
             blank += 1
             continue
         obs = {field: number(r[field]) for field in MEASURES if r[field] != ""}
-        if round(obs["annual_balance"], 3) != obs["annual_balance"]:
-            raise ValueError("Review annual precision before importing")
+        if any(key in obs and round(obs[key], 3) != obs[key] for key in
+               ("annual_balance", "winter_balance", "summer_balance")):
+            raise ValueError("Review annual and seasonal precision before importing")
         obs.update({field: r[field] for field in NOTES if r[field]})
         sites[key]["records"][year] = obs
     populated = sorted((s for s in sites.values() if s["records"]), key=lambda s: s["name"])

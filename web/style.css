@@ -213,3 +213,72 @@ footer { padding:1rem .35rem 2rem; max-width:none }
 .ice-study td { white-space:nowrap }
 .ice-study li,.ice-index li { padding:.4rem 0 }
 @media(max-width:500px){ .ice-study table { font-size:.85rem;table-layout:fixed } .ice-study th:first-child { width:3.6rem } .ice-study section{padding:.85rem} }
+
+/* The paired years share a zero and a scale, even on stacked phone screens. */
+#winters { background:#0b344e; color:var(--paper); scroll-margin-top:1rem }
+.invitation { display:flex; align-items:center; gap:1.2rem; padding:1rem clamp(1rem,3vw,2.1rem) }
+.invitation svg { color:var(--gain); flex:none }
+.invitation h2 { font-size:clamp(1.04rem,2vw,1.4rem) }
+#winter-caption { color:var(--gain); font-weight:700; margin-bottom:.2rem; font-size:.9rem }
+#winters a { color:#bcefff }
+#winters :focus-visible { outline-color:var(--sun) }
+#winters :is(button,select) { color:var(--ink) }
+#reveal { margin-left:auto; background:var(--sun); border-color:transparent; flex:none }
+#reveal:hover { background:#ffe2a4 }
+#seasons { padding:0 clamp(1rem,3vw,2.1rem) 1.25rem }
+#winter-gain { border-top:1px solid #486c82; padding-top:1rem }
+#winter-gain strong { color:var(--sun) }
+#summer-bars { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:.95rem 0; font-variant-numeric:tabular-nums }
+#summer-bars article { background:#07263b; padding:1rem 1.25rem; border-radius:10px }
+#summer-bars h3 { font-size:1.35rem }
+#summer-bars p { display:flex; justify-content:space-between; flex-wrap:wrap; margin:.56rem 0 .17rem; font-size:.93rem }
+.track { background:#305069; border-radius:3px; overflow:hidden }
+.track i { display:block; height:.83rem }
+.track .winter { background:var(--gain) }
+.track .summer { background:var(--loss) }
+#summer-bars strong { display:block; font-size:1.07rem; margin:.9rem 0 .3rem }
+#summer-bars a { font-size:.93rem }
+#derived,#water-key { margin-top:.58rem; font-size:.88rem; color:#cde8fa }
+#snapshot .caution { color:#ffdc95; font-size:.87rem; margin-top:.48rem }
+#snapshot .translation { margin-top:.48rem; font-weight:620; font-size:1.01rem }
+.pair-controls { display:flex; align-items:flex-end; flex-wrap:wrap; gap:.6rem; margin-top:1rem }
+.pair-controls label { font-size:.9rem; font-weight:650; min-width:0; flex:1 1 20rem }
+.pair-controls select { margin-top:.26rem }
+#pair-message { font-size:.9rem; max-width:100% }
+#pair-message input { color:var(--ink) }
+.pair-method { padding:0; background:none; color:#cde8fa; font-size:.9rem }
+.pair-method summary { font-size:.94rem }
+.pair-method p { margin-top:.52rem; max-width:90ch }
+.pair-method a { display:inline-block; margin-top:.7rem }
+@media(max-width:760px){
+ .invitation { gap:.46rem; flex-wrap:wrap; padding:.75rem .84rem }
+ .invitation svg { display:none }
+ .invitation h2 { text-wrap:pretty }
+ #winter-caption { font-size:.8rem }
+ #reveal { margin:0; font-size:.9rem }
+ #seasons { padding:0 .8rem 1rem }
+ #summer-bars { grid-template-columns:1fr; gap:.62rem }
+ #summer-bars article { padding:.7rem .9rem }
+ #summer-bars p { margin-top:.35rem; font-size:.87rem }
+ #summer-bars strong { font-size:.96rem; margin-top:.6rem }
+ .pair-controls button { font-size:.85rem; padding-inline:.6rem }
+ .pair-controls label { flex-basis:100% }
+ .pair-controls select { font-size:.92rem }
+ #winter-gain,#season-reading { font-size:.94rem }
+}
+@media print {
+ #winters,#summer-bars article { background:white; color:black }
+ #winters * { color:black !important }
+ #reveal,.pair-controls,#winters svg,#winters:has(#seasons[hidden]) { display:none }
+ #summer-bars { grid-template-columns:repeat(2,minmax(0,1fr)) }
+ .track { outline:1px solid gray }
+ .track i { border-bottom:.83rem solid black }
+}
+@media(max-width:359px) {
+ .titleline { gap:.2rem }
+ .titleline h2 { font-size:1rem }
+ #period { font-size:.88rem }
+ .unit { font-size:.79rem }
+ .intro { padding-top:.78rem }
+ .invitation { padding-block:.55rem }
+}

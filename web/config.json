@@ -7,6 +7,7 @@
     }
   ],
   "start": {"site": "57", "year": 2023},
+  "winterPair": {"site":"57", "years":[1966,1982]},
   "examples": [
     {"label": "Peyto’s last gain", "site": "57", "year": 2000},
     {"label": "Peyto vs Place", "site": "57", "compare": "41", "year": 2023},

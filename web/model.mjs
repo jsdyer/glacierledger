@@ -83,3 +83,40 @@ export function csv(view, data) {
   }));
   return [cols,...rows].map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
 }
+
+// m of water over 1 m² × 1,000 L/m³. Work in whole litres at WGMS's
+// published precision so decimal subtraction never invents a discrepancy.
+export const litres = value => value == null ? null : Math.round(value * 1000);
+export function squareMetre(record) {
+  const annual = litres(record?.annual_balance);
+  const winter = litres(record?.winter_balance);
+  const summer = litres(record?.summer_balance);
+  const complete = annual != null && winter != null && summer != null;
+  return {annual, winter, summer, reconciled: complete ? winter + summer === annual : null};
+}
+
+// Use actual same-site pairs only. Keep the source annual value authoritative
+// and omit non-additive rows from this illustration, never from the explorer.
+export function winterPairs(sites) {
+  const pairs = [];
+  for (const site of sites) {
+    const winters = new Map();
+    for (const year of yearsOf(site)) {
+      const measured = squareMetre(site.records[year]);
+      if (!measured.reconciled || measured.winter <= 0 || measured.summer >= 0) continue;
+      const seen = winters.get(measured.winter) ?? [];
+      const later = {year, ...measured};
+      for (const earlier of seen) {
+        if (earlier.summer === later.summer) continue;
+        pairs.push({site, earlier, later, key: [site.id,earlier.year,later.year].join('-')});
+      }
+      seen.push(later);
+      winters.set(measured.winter, seen);
+    }
+  }
+  return pairs;
+}
+
+export function derivedSummer(record) {
+  return /(?:Bs calculated from reported Ba and Bw|summer_balance: Calculated from reported annual_balance and winter_balance)\b/i.test(record?.remarks ?? '');
+}

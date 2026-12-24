@@ -39,6 +39,45 @@ def check_page(browser, host, width):
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.screenshot(path=ROOT / "browser-checks" / f"peyto-{width}.png", full_page=True)
 
+    assert "2,760 litres" in page.inner_text("#snapshot")
+    assert page.locator("#seasons").is_hidden()
+    page.locator("#reveal").press("Enter")
+    assert page.get_attribute("#reveal", "aria-expanded") == "true"
+    assert "1,240 litres" in page.inner_text("#winter-gain")
+    assert "gain of 150 L/m²" in page.inner_text("#summer-bars")
+    assert "loss of 560 L/m²" in page.inner_text("#summer-bars")
+    assert "710 L/m²" in page.inner_text("#season-reading")
+    assert "1966 and 1982" in page.inner_text("#derived")
+    assert page.locator("#pair option").count() == 64
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.locator("#winters").screenshot(path=ROOT / "browser-checks" / f"seasons-{width}.png")
+    page.click("#next-pair")
+    assert page.input_value("#pair") != "57-1966-1982"
+    page.select_option("#pair", "3690-1965-1994")
+    assert "Melville Island" in page.inner_text("#winter-caption")
+    assert page.url.endswith("#winters-3690-1965-1994")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.reload()
+    page.wait_for_selector("#seasons")
+    assert page.input_value("#pair") == "3690-1965-1994"
+    page.select_option("#pair", "57-1966-1982")
+    page.click("#pair-copy")
+    page.wait_for_selector("#pair-message:not(:empty)")
+    if page.is_visible("#pair-message input"):
+        assert page.input_value("#pair-message input").endswith("?site=57&year=1966&edition=2026-02-10#winters-57-1966-1982")
+    else:
+        assert "copied" in page.inner_text("#pair-message")
+    page.get_by_role("link", name="Check the 1982 record").click()
+    page.wait_for_selector("#explorer")
+    assert "1982" in page.inner_text("#evidence-title")
+    assert "−1.800 m w.e." in page.inner_text("#credits")
+    assert "calculated from reported" in page.inner_text("#credits")
+    assert "560 litres" in page.inner_text("#snapshot")
+    page.goto(host + "?site=57&year=2022")
+    page.wait_for_selector("#explorer")
+    assert "do not add up" in page.inner_text("#snapshot")
+    assert "848 litres" in page.inner_text("#snapshot")
+
     page.locator(".touch").nth(34).click()
     assert page.inner_text("#selected") == "2000"
     assert "+0.810" in page.inner_text("#snapshot")
@@ -61,6 +100,7 @@ def check_page(browser, host, width):
     page.select_option("#compare", "41")
     assert page.locator(".blank").count() == 1
     assert "No annual value" in page.inner_text("#snapshot")
+    assert "litres" not in page.locator("#snapshot article").nth(1).inner_text()
     with page.expect_download() as downloaded:
         page.locator("#download").click()
     with downloaded.value.path().open(encoding="utf-8", newline="") as f:
@@ -103,6 +143,10 @@ def check_page(browser, host, width):
     page.goto(host + "?site=57&year=2025")
     page.wait_for_selector("#explorer")
     assert "Preliminary" in page.inner_text("#snapshot")
+    page.goto(host + "#winters-57-1966-2099")
+    page.wait_for_selector("#explorer")
+    assert "unavailable" in page.inner_text("#notice")
+    assert page.locator("#seasons").is_hidden()
     page.goto(host + "?site=unknown&year=1931")
     page.wait_for_selector("#explorer")
     assert page.is_visible("#notice")

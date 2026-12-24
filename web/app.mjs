@@ -1,4 +1,4 @@
-import {selectView, range, summary, signed, csv, bounds, parameters, notation, yearSites} from './model.mjs';
+import {selectView, range, summary, signed, csv, bounds, parameters, notation, yearSites, squareMetre, winterPairs, derivedSummer} from './model.mjs';
 
 const byId = id => document.getElementById(id);
 const tag = (name, text = '', css = '') => {
@@ -23,6 +23,124 @@ const assign = (id, value) => { byId(id).textContent = value; };
 const mark = r => r ? signed(r.annual_balance) + ' m w.e.' : 'No annual value';
 const viewURL = v => '?' + parameters(v, dataset.date);
 let dataset, view, config, blobURL;
+
+const amount = value => Math.abs(value).toLocaleString('en-CA');
+const result = value => value > 0 ? 'gain' : value < 0 ? 'loss' : 'no net change';
+
+async function copyLink(path, id, message) {
+  const url = new URL(path, location.href).href;
+  try {
+    await navigator.clipboard.writeText(url);
+    assign(id, message);
+  } catch {
+    const field = tag('input');
+    field.readOnly = true;
+    field.value = url;
+    field.setAttribute('aria-label', 'Link to copy');
+    byId(id).replaceChildren(field);
+    field.select();
+  }
+}
+
+function pairPanel({site, earlier, later}) {
+  const years = [earlier, later];
+  const max = Math.max(earlier.winter, -earlier.summer, -later.summer);
+  const note = years.filter(y => derivedSummer(site.records[y.year])).map(y => y.year);
+  assign('pair-message','');
+  assign('winter-caption', site.name + ' · ' + earlier.year + ' & ' + later.year);
+  byId('winter-gain').replaceChildren('In each winter, ' + site.name +
+    ' gained the equivalent of ', tag('strong', amount(earlier.winter) + ' litres of water per square metre'),
+    ', averaged over the surveyed area.');
+  byId('summer-bars').replaceChildren(...years.map(y => {
+    const card = tag('article');
+    const h = tag('h3', y.year);
+    const flag = notation(site.records[y.year]);
+    if (flag) h.append(tag('span', flag, 'flag'));
+    card.append(h);
+    for (const [name, value] of [['Winter gain', y.winter], ['Summer loss', y.summer]]) {
+      const label = tag('p', name);
+      label.append(tag('b', amount(value) + ' L/m²'));
+      const track = tag('div', '', 'track');
+      track.setAttribute('aria-hidden','true');
+      const fill = tag('i', '', value < 0 ? 'summer' : 'winter');
+      fill.style.width = 100 * Math.abs(value) / max + '%';
+      track.append(fill);
+      card.append(label, track);
+    }
+    const balance = y.annual ? 'Annual ' + result(y.annual) + ' of ' + amount(y.annual) + ' L/m²' : 'No net change';
+    card.append(tag('strong', balance, y.annual > 0 ? 'positive' : y.annual < 0 ? 'negative' : ''));
+    const v = selectView(dataset, {site:site.id, year:y.year});
+    card.append(link('Check the ' + y.year + ' record', viewURL(v) + '#evidence'));
+    return card;
+  }));
+  const larger = earlier.summer < later.summer ? earlier : later;
+  const smaller = larger === earlier ? later : earlier;
+  assign('season-reading', 'The summer loss was ' + amount(larger.summer - smaller.summer) +
+    ' L/m² greater in ' + larger.year + ' than in ' + smaller.year + '. ' +
+    (smaller.annual > 0 && larger.annual < 0 ?
+      smaller.year + ' ended with a gain and ' + larger.year + ' with a loss.' :
+      smaller.annual === 0 || larger.annual === 0 ?
+        'In ' + (smaller.annual === 0 ? smaller : larger).year + ' the two seasons balanced exactly.' :
+        'Both years ended with a net ' + result(smaller.annual) + '.'));
+  byId('derived').hidden = !note.length;
+  assign('derived', 'For ' + note.join(' and ') +
+    ', the source says the summer balance was calculated from the annual and winter balances.');
+}
+
+function winters() {
+  const pairs = winterPairs(dataset.sites);
+  if (location.hash.startsWith('#winters-') && !pairs.some(p => '#winters-' + p.key === location.hash)) {
+    byId('notice').hidden = false;
+    assign('notice', 'This winter comparison is unavailable in the selected edition. Check the site, years and edition.');
+  }
+  if (!pairs.length) return;
+  const start = config.winterPair;
+  const preferred = start && [start.site, ...start.years].join('-');
+  const first = pairs.findIndex(p => p.key === preferred);
+  if (first > 0) pairs.unshift(...pairs.splice(first, 1));
+  const requested = pairs.find(p => '#winters-' + p.key === location.hash);
+  const initial = requested ?? pairs[0];
+  byId('winters').hidden = false;
+  options('pair', pairs.map(({site, earlier, later, key}) =>
+    [key, site.name + ' · ' + earlier.year + ' & ' + later.year]), initial.key);
+  const count = new Set(pairs.map(p => p.site.id)).size;
+  const opposite = pairs.filter(p => p.earlier.annual * p.later.annual < 0).length;
+  assign('pair-coverage', 'WGMS ' + dataset.date + ' · ' + pairs.length + ' matching ' +
+    (pairs.length === 1 ? 'pair' : 'pairs') + ' across ' + count + (count === 1 ? ' site.' : ' sites.') +
+    ' In ' + opposite + ' of these, one year ended with a gain and the other with a loss. A year can appear in multiple pairs.');
+  byId('next-pair').hidden = byId('pair').parentElement.hidden = pairs.length === 1;
+  const reveal = open => {
+    byId('seasons').hidden = !open;
+    byId('reveal').setAttribute('aria-expanded', open);
+    assign('reveal', open ? 'Hide comparison ↑' : 'See both summers ↓');
+  };
+  const selected = () => pairs[byId('pair').selectedIndex];
+  const updateHash = () => history.replaceState(null, '', location.pathname + location.search +
+    (byId('seasons').hidden ? '' : '#winters-' + selected().key));
+  byId('reveal').onclick = () => {
+    reveal(byId('seasons').hidden);
+    updateHash();
+  };
+  byId('pair').onchange = () => {
+    pairPanel(selected());
+    updateHash();
+    byId('summer-bars').scrollIntoView({block:'nearest'});
+  };
+  byId('next-pair').onclick = () => {
+    byId('pair').selectedIndex = (byId('pair').selectedIndex + 1) % pairs.length;
+    byId('pair').onchange();
+  };
+  byId('pair-copy').onclick = () => {
+    const {site, earlier, key} = selected();
+    const v = selectView(dataset, {site:site.id, year:earlier.year});
+    copyLink(viewURL(v) + '#winters-' + key, 'pair-message', 'Pair link copied.');
+  };
+  pairPanel(initial);
+  if (requested || location.hash === '#winters') {
+    reveal(true);
+    byId('winters').scrollIntoView();
+  }
+}
 
 function plot(site) {
   const panel = tag('div', '', 'plot');
@@ -132,10 +250,20 @@ function inspect(site) {
   const r = site.records[view.year];
   const summary = tag('article');
   summary.append(tag('h3', site.name + ' · ' + view.year));
-  summary.append(tag('strong', mark(r), r?.annual_balance < 0 ? 'negative' : 'positive'));
+  summary.append(tag('strong', mark(r), r?.annual_balance < 0 ? 'negative' : r?.annual_balance > 0 ? 'positive' : ''));
   if (notation(r)) summary.append(tag('span', notation(r), 'flag'));
   if (r && (r.winter_balance != null || r.summer_balance != null)) {
     summary.append(tag('p', 'Winter ' + signed(r.winter_balance) + ' · Summer ' + signed(r.summer_balance)));
+  }
+  const {annual, reconciled} = squareMetre(r);
+  if (annual != null) {
+    summary.append(tag('p', annual === 0 ? 'The reported year broke even.' :
+      'Net ' + result(annual) + ' equivalent to ' + amount(annual) +
+      (Math.abs(annual) === 1 ? ' litre' : ' litres') + ' of water per square metre.', 'translation'));
+    if (reconciled === false) summary.append(tag('p',
+      'The two seasons do not add up to the published annual figure. We use the annual figure as reported.', 'caution'));
+    if (derivedSummer(r)) summary.append(tag('p',
+      'The source calculated summer balance from the annual and winter balances.', 'caution'));
   }
   byId('snapshot').append(summary);
   const evidence = tag('article');
@@ -144,6 +272,10 @@ function inspect(site) {
   evidence.append(tag('p', 'Annual balance · ' + mark(r) +
     (r?.annual_balance_unc == null ? '' : ' (estimated random error ±' + r.annual_balance_unc + ' m w.e.)')));
   if (r) {
+    if (r.winter_balance != null || r.summer_balance != null) {
+      const season = value => value == null ? 'No value' : signed(value) + ' m w.e.';
+      evidence.append(tag('p', 'Winter · ' + season(r.winter_balance) + ' / Summer · ' + season(r.summer_balance)));
+    }
     if (r.begin_date || r.end_date || r.time_system) evidence.append(tag('p',
       (r.begin_date || 'Unknown start') + ' to ' + (r.end_date || 'unknown end') +
       (r.time_system ? ' · ' + r.time_system + ' dates' : '')));
@@ -296,20 +428,7 @@ function controls() {
   byId('year').oninput = e => choose(+e.target.value);
   byId('previous').onclick = () => choose(view.year-1);
   byId('next').onclick = () => choose(view.year+1);
-  byId('copy').onclick = async () => {
-    const url = new URL(viewURL(view), location.href).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      assign('message', 'View copied.');
-    } catch {
-      const field = tag('input');
-      field.readOnly = true;
-      field.value = url;
-      field.setAttribute('aria-label','Link to this view');
-      byId('message').replaceChildren(field);
-      field.select();
-    }
-  };
+  byId('copy').onclick = () => copyLink(viewURL(view), 'message', 'View copied.');
   byId('line').onclick = () => { byId('records').open = true; };
   byId('edition').onchange = e => { location.search = '?' + parameters(view, e.target.value); };
   let previousWidth = byId('plots').clientWidth;
@@ -345,7 +464,7 @@ async function start() {
   byId('release').hidden = config.editions.length < 2;
   byId('source').append(dataset.citation.replace(dataset.doi,''),link(dataset.doi,dataset.doi),'. ' + dataset.terms + '.');
   for (const a of document.querySelectorAll('.archive')) a.href = dataset.zip;
-  document.querySelector('.archive').textContent = 'WGMS ' + dataset.date + ' ZIP ↗';
+  document.querySelector('.sources .archive').textContent = 'WGMS ' + dataset.date + ' ZIP ↗';
   byId('examples').append(tag('span','Try'));
   for (const ex of config.examples) {
     const v = selectView(dataset,ex,config.start.site);
@@ -362,6 +481,7 @@ async function start() {
   assign('notice', invalid ? 'Part of this link is unavailable. Check the selected sites, dates and edition below.' : '');
   byId('evidence-title').tabIndex = -1;
   controls();
+  winters();
   if (location.hash === '#records') byId('records').open = true;
   if (['#records','#evidence','#report','#about'].includes(location.hash)) byId(location.hash.slice(1)).scrollIntoView();
 }

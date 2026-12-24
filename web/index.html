@@ -18,13 +18,47 @@
       <div class="intro">
         <div id="scope" class="eyebrow">Canada · Year by year</div>
         <h1>{{TITLE}}</h1>
-        <p>{{DESCRIPTION}}</p>
+        <p>When does a glacier gain more than it loses?</p>
         {{COMMITMENTS}}
       </div>
     </div>
     <p id="notice" role="status">Loading the Canadian records…</p>
     <noscript><p>Turn on JavaScript to explore the chart. The <a href="https://wgms.ch/data_databaseversions/">WGMS files</a> are also available directly.</p></noscript>
     <div id="explorer" hidden>
+      <section id="winters" hidden aria-labelledby="winter-title">
+        <div class="invitation">
+          <svg viewBox="0 0 48 48" aria-hidden="true" width="48" height="48">
+            <g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M24 3v42m-6-36 6 6m-6 24 6-6M6 14l18 10L6 34m1-14 6-2-2-6m-4 16 6 2-2 6"/>
+              <path stroke="#ffcf69" d="M29 15a10 10 0 0 1 0 18m3-25 2-4m4 10 4-2m-1 12h5m-8 10 4 2m-10 4 2 4"/>
+            </g>
+          </svg>
+          <div><p id="winter-caption"></p><h2 id="winter-title">What happened after two equal winter gains?</h2></div>
+          <button id="reveal" aria-controls="seasons" aria-expanded="false">See both summers ↓</button>
+        </div>
+        <div id="seasons" hidden>
+          <div id="outcome" aria-live="polite" aria-atomic="true">
+            <p id="winter-gain"></p>
+            <div id="summer-bars"></div>
+            <p id="season-reading"></p>
+            <p id="derived" hidden></p>
+          </div>
+          <div class="pair-controls">
+            <label for="pair"><span id="pair-label">Explore another pair</span><select id="pair"></select></label>
+            <button id="next-pair">Next pair →</button>
+            <button id="pair-copy">Copy pair link</button>
+            <span id="pair-message" role="status"></span>
+          </div>
+          <details class="pair-method">
+            <summary>How do these years match?</summary>
+            <p id="pair-coverage"></p>
+            <p>We compare years at the same site with equal positive winter balances and different summer losses. Both seasons must add to the published annual balance at the precision shown. The chart below keeps every annual record.</p>
+            <p>These are averages over the area surveyed each year. Identical published values can reflect rounding. Weather, survey dates, measured areas and methods can differ. Open each year’s notes to check how the values were obtained.</p>
+            <p>One metre of water over one square metre is a cubic metre, or 1,000 litres. This expresses a change in mass. The record alone cannot tell us the thickness of the ice or how much water ran off.</p>
+            <a class="archive">Original WGMS ZIP ↗</a>
+          </details>
+        </div>
+      </section>
       <section class="filters" aria-label="Choose glaciers and years">
         <div class="controls">
           <label>Glacier or ice cap<select id="site"></select></label>
@@ -50,6 +84,7 @@
         </div>
         <p id="guide">Choose a bar or move the slider to inspect a year.</p>
         <div id="snapshot" aria-live="polite" aria-atomic="true"></div>
+        <p id="water-key">One metre of water equivalent (m w.e.) equals 1,000 litres of water per square metre, averaged across the surveyed area. Ice thickness and runoff are separate measurements.</p>
         <div class="sources"><a id="line" href="#records">See annual rows</a> <a class="archive">Original WGMS ZIP ↗</a> <a id="details" href="#evidence">Check source notes</a></div>
       </section>
       <div class="tools">
@@ -75,7 +110,7 @@
       <section id="evidence" aria-labelledby="evidence-title">
         <h2 id="evidence-title"></h2>
         <div id="credits"></div>
-        <p>In <code>data/mass_balance.csv</code>, filter <code>country</code> to CA, then use the site ID and year above to find <code>annual_balance</code>. <a class="archive">Download the original ZIP</a>.</p>
+        <p>In <code>data/mass_balance.csv</code>, filter <code>country</code> to CA, then use the site ID and year above to find <code>annual_balance</code>, <code>winter_balance</code> and <code>summer_balance</code>. <a class="archive">Download the original ZIP</a>.</p>
       </section>
       <details id="records">
         <summary>Annual rows and gaps</summary>

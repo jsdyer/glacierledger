@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {bounds, csv, notation, parameters, selectView, signed, summary, yearSites} from '../web/model.mjs';
+import {bounds, csv, notation, parameters, selectView, signed, summary, yearSites, derivedSummer, squareMetre, winterPairs} from '../web/model.mjs';
 
 function load(path) {
   return JSON.parse(readFileSync(new URL('../web/'+path,import.meta.url)));
@@ -101,4 +101,50 @@ test('An added site and preset can extend coverage with an older edition still r
   assert.equal(view(preset).sites[0].id,'57');
   assert.equal(yearSites(modified,1930)[0].id,'98500');
   assert.deepEqual(yearSites(data,1930),[]);
+});
+
+test('One square metre preserves a true zero, omitted seasons and non-additive annual reports',()=>{
+  assert.deepEqual(squareMetre(site('57').records[2023]),
+    {winter:940,summer:-3700,annual:-2760,reconciled:true});
+  assert.deepEqual(squareMetre(site('57').records[2022]),
+    {winter:1236,summer:-2082,annual:-848,reconciled:false});
+  assert.deepEqual(squareMetre(site('57').records[2000]),
+    {winter:null,summer:null,annual:810,reconciled:null});
+  assert.equal(squareMetre(site('66').records[1988]).annual,0);
+  assert.equal(squareMetre(site('41').records[2014]).annual,null);
+  const all = data.sites.flatMap(s=>Object.values(s.records).map(squareMetre));
+  assert.equal(all.filter(a=>a.reconciled===true).length,341);
+  assert.equal(all.filter(a=>a.reconciled===false).length,84);
+  assert.equal(all.filter(a=>a.reconciled===null).length,286);
+});
+
+test('Same-site winter comparisons reproduce both published Peyto records and flags',()=>{
+  const pairs = winterPairs(data.sites);
+  assert.equal(pairs.length,64);
+  assert.equal(new Set(pairs.map(p=>p.site.id)).size,7);
+  assert.equal(new Set(pairs.map(p=>p.key)).size,pairs.length);
+  assert.equal(pairs.filter(p=>p.earlier.annual*p.later.annual<0).length,28);
+  for (const {earlier,later} of pairs) {
+    assert.ok(earlier.year < later.year);
+    assert.ok(earlier.winter > 0 && earlier.winter === later.winter);
+    assert.ok(earlier.summer < 0 && later.summer < 0 && earlier.summer !== later.summer);
+    assert.ok(earlier.reconciled && later.reconciled);
+  }
+  const {earlier, later} = pairs.find(p=>p.key===[config.winterPair.site,...config.winterPair.years].join('-'));
+  assert.deepEqual([earlier.winter,earlier.summer,earlier.annual],[1240,-1090,150]);
+  assert.deepEqual([later.winter,later.summer,later.annual],[1240,-1800,-560]);
+  assert.equal(derivedSummer(site('57').records[1966]),true);
+  assert.equal(derivedSummer(site('57').records[1982]),true);
+  assert.equal(derivedSummer(site('57').records[2023]),false);
+});
+
+test('New sites, omitted seasons and differing annual totals cannot fabricate a valid pair',()=>{
+  const row = (summer,annual) => ({winter_balance:0.2,summer_balance:summer,annual_balance:annual});
+  const extra = {id:'0',records:{
+    1980:row(-0.2,0),1981:row(-0.15,0.05),1982:row(-0.1,-0.2),
+    1983:row(undefined,0.1),1984:row(0.1,0.3),1985:row(0,0.2)
+  }};
+  const other = {id:'999',records:{2000:row(-0.3,-0.1)}};
+  assert.deepEqual(winterPairs([extra,other]).map(p=>p.key),['0-1980-1981']);
+  assert.deepEqual(winterPairs([other]),[]);
 });

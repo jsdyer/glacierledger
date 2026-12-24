@@ -37,6 +37,11 @@ class ExtractTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 extract([GLACIER], invalid)
 
+    def test_unreviewed_seasonal_precision_requires_a_new_conversion_review(self):
+        for field in ("annual_balance", "winter_balance", "summer_balance"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "precision"):
+                extract([GLACIER], [dict(row(2000, "1"), **{field: "0.0005"})])
+
     def test_incomplete_download_is_not_used(self):
         with TemporaryDirectory() as temp:
             source = Path(temp) / "partial.zip"

@@ -5,9 +5,18 @@ By Jeffrey Dyer
 [Explore Canadian glacier mass balance](https://coolcode.ca/glacierledger/) by site and hydrological year. Select two sites for charts on the same scale. The year slider, arrow buttons, bars and accessible annual rows all select the same record. Open the reporting sites list to find another glacier with data that year. The browser can export the chosen window as CSV or copy an address that restores the selection.
 
 <!-- coolcode:guide -->
-Peyto Glacier gained mass in 8 of 60 reported years from 1966 to 2025. Compare Peyto with Place Glacier to see how a gap in 2014 changes the years used for their averages.
-Read the annual tables to see which years were missing at Athabasca, when Peyto last gained mass or when the signs differed at Helm and Place. Select a year to open its investigators’ notes.
+Peyto Glacier recorded the same winter gain in 1966 and 1982. See why one year ended with a gain and the other with a loss. Compare water equivalents in litres per square metre, open the investigators’ notes or check how gaps affect two-site averages.
 <!-- /coolcode:guide -->
+
+## What happened after two equal winter gains?
+
+[Compare Peyto Glacier in 1966 and 1982](https://coolcode.ca/glacierledger/?site=57&year=1966&edition=2026-02-10#winters-57-1966-1982). Each winter added the equivalent of 1,240 litres of water per square metre. The summer losses were 1,090 and 1,800 litres per square metre. That left a gain of 150 in 1966 and a loss of 560 in 1982. The investigators calculated the summer figures from the annual and winter balances. Open either year’s record to see the reported dates, numbers and original remarks.
+
+The comparison finds every pair of years at one site with the same reported positive winter balance, different negative summer balances and seasons that sum to each published annual balance. This gives 64 pairs at seven sites in the February 2026 edition. In 28 pairs, one annual balance was positive and the other negative. The same year can occur in multiple pairs. A match is at reported precision and cannot establish identical winter conditions. The two panels use one shared scale per pair.
+
+A metre of water over a square metre equals one cubic metre, or 1,000 litres. The change in mass per unit area is averaged over each year’s measured area. A gain or loss expressed this way cannot establish how much water ran off, how ice thickness changed or how the whole glacier’s volume compares with another glacier.
+
+Of 711 annual records, 425 include both seasonal figures. For 84 of those, the seasonal sum differs from the published annual balance, including [Peyto in 2022](https://coolcode.ca/glacierledger/?site=57&year=2022). A warning appears on each affected record. We preserve all annual results, show the seasonal values supplied and make no assumptions about the reasons for differences. The comparison excludes incomplete and non-additive rows. Conversion uses integer litres from published balances with at most three decimal places in metres. No missing season is filled in.
 
 ## Check a result
 
@@ -34,6 +43,8 @@ The [original scientific release](https://wgms.ch/downloads/DOI-WGMS-FoG-2026-02
 ## Expand or customize
 
 Edit [web/config.json](web/config.json). The first entry in `editions` is the default. The `start` selection and each named example use a string `site` ID, optional string `compare` ID and numeric `year`. An optional `from` and `to` narrow the range. For a new example, append `{"label":"White Glacier in 2022","site":"0","year":2022}` to `examples`. No data refresh is needed for an existing site. The full selector and time bounds come from the active file. Examples unavailable in an older edition are omitted. Each saved address can specify `edition=2026-02-10`. Other parameters are `site`, `compare`, `from`, `to` and `year`.
+
+To change the opening comparison, set `winterPair` in the same configuration, for example `{"site":"39","years":[1965,1995]}`. Use the site ID and two ascending reporting years that meet the rules above. An unavailable example falls back to the first matching pair. The entire comparison hides when a release has no qualifying pairs. The “Copy pair link” button preserves the edition, site and two years, for example `#winters-57-1966-1982`. Links to investigator notes and the regular chart remain independent of this example.
 
 This is an intentionally fixed scientific edition, with no background updates, API keys or scheduled workflow. For a new edition, download the official ZIP and independently review its publication date, hash, schema, units, licence, data flags and coverage. Prepend a new date, HTTPS archive URL and reviewed SHA-256 to `editions`. Preserve previous files and configuration entries. The selector appears when more than one edition is available. Adapt the importer first if fields, precision, units or flag conventions change. Review changes to IDs, annual counts and known records, then update the examples, guide, snapshot tests and catalogue source details. The importer refuses an unexpected hash before opening the file.
 
