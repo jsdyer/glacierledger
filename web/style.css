@@ -274,11 +274,14 @@ footer { padding:1rem .35rem 2rem; max-width:none }
  .track { outline:1px solid gray }
  .track i { border-bottom:.83rem solid black }
 }
-@media(max-width:359px) {
+@media(max-width:430px) {
  .titleline { gap:.2rem }
  .titleline h2 { font-size:1rem }
  #period { font-size:.88rem }
  .unit { font-size:.79rem }
- .intro { padding-top:.78rem }
- .invitation { padding-block:.55rem }
+ .intro { padding-block:.78rem }
+ .invitation { padding-block:.6rem }
+ #examples { margin-top:.5rem; row-gap:.25rem }
+ .controls { row-gap:.32rem }
+ .plot { margin-top:.64rem }
 }
